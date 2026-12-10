@@ -1,2 +1,4 @@
 books.sqlite
-books.sqlite-journal
+books.csv
+books.js
+__pycache__/

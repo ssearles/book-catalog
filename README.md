@@ -6,42 +6,50 @@ A browsable inventory of my ebook library: **459 books**, searchable and sortabl
 
 ## What this is (and isn't)
 
-This repository contains **catalog data only** — no ebook files. The books themselves
-live on a local drive with the laptop.
+Catalog data only — **no ebook files**. The books themselves stay on a local drive.
 
-Each book in the library already carries its own metadata in a sidecar `metadata.opf`
-file, plus the same metadata embedded inside the EPUB itself. `metadata.db` is just an
-index over those files. So this catalog is **derived**: it can be rebuilt from the book
-folders at any time, and nothing here is the sole record of anything.
+Each book in the library already carries its own metadata in a sidecar
+`metadata.opf` file, plus the same metadata embedded inside the EPUB itself.
+`metadata.db` is just an index over those files, so this catalog is **derived**:
+it can be rebuilt from the book folders at any time, and nothing here is the sole
+record of anything.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Self-contained viewer. No dependencies, no CDN. |
-| `books.js` | The catalog data as `window.BOOKS`. Works from `file://` and Pages. |
-| `books.csv` | Same data as CSV — opens in any spreadsheet. |
-| `calibre-catalog` | Generator. Reads `metadata.opf` files, not `metadata.db`. |
+| `index.html` | Self-contained viewer. Data inlined, password gated. |
+| `scripts/build_catalog.py` | Generator. Reads `metadata.opf`, not `metadata.db`. |
+| `scripts/book_gui.py` | PySide6 desktop viewer over `books.sqlite`. |
+| `assets/viewer-template.html` | HTML template with `__DATA__` / `__PASSWORD__` slots. |
 
-`books.sqlite` is generated locally and deliberately **not** committed — it is a binary
-file that would bloat history and is reproducible in a second.
+Not committed (regenerated locally): `books.csv`, `books.sqlite`.
 
-## Regenerating
+## Regenerate and publish
 
 ```sh
-~/.local/bin/calibre-catalog     # writes books.csv, books.js, books.sqlite
-cd ~/book-catalog && git add -A && git commit -m "catalog update" && git push
+scripts/build_catalog.py --library ~/"Calibre Library" --out . --password 1234
+git add -A && git commit -m "catalog update" && git push
 ```
 
-The generator:
-- reads every `Author/Title (id)/metadata.opf` under `~/Calibre Library`
-- pulls title, author, series, tags, ISBN, language, publisher, date
-- derives formats and file sizes from the files actually present
-- writes the local folder layout to SQLite only — it is **not** published
+Desktop viewer:
+
+```sh
+scripts/book_gui.py --db books.sqlite --library ~/"Calibre Library"
+```
+
+## About the password
+
+The gate is **cosmetic**: a `sessionStorage` check in JavaScript, which anyone can
+read with view-source. It keeps casual visitors out and nothing more.
+
+It works only because the data is inlined in `index.html` and `books.csv` is *not*
+published — publishing the CSV would hand over the entire catalogue in one request.
+If real privacy is ever needed, this repo has to become private and Pages has to go.
 
 ## Fields
 
-`id, title, authors, series, series_index, published, publisher, tags, isbn, language,
-formats, size_mb`
+`id, title, authors, series, series_index, published, publisher, tags, isbn,
+language, formats, size_mb`
 
 Coverage: 459/459 titles and authors, 403 ISBNs, 457 tagged, 12 in series.
