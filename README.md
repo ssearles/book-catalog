@@ -1,6 +1,6 @@
 # Book Catalog
 
-A browsable inventory of my ebook library: **459 books**, searchable and sortable.
+A browsable inventory of my ebook library: **657 books**, searchable and sortable.
 
 **Live:** https://ssearles.github.io/book-catalog/
 
@@ -52,4 +52,5 @@ If real privacy is ever needed, this repo has to become private and Pages has to
 `id, title, authors, series, series_index, published, publisher, tags, isbn,
 language, formats, size_mb`
 
-Coverage: 459/459 titles and authors, 403 ISBNs, 457 tagged, 12 in series.
+Coverage: 657/657 titles and authors, 460 ISBNs, 655 tagged, 21 in series.
+Formats: 645 EPUB, 12 PDF, 1 TXT.
